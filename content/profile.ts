@@ -26,6 +26,8 @@ export type Experience = {
 
 export const profile = {
   name: "Надир Шугай",
+  role: "Backend-разработчик (Go)",
+  coreStack: ["Go", "gRPC", "PostgreSQL", "Redis", "Docker"],
   headline: "Backend-разработчик на Go. Осваиваю Next.js и продуктовую разработку с AI.",
   /** Заголовки «HTTP-ответа» на первом экране и в OG-картинке. */
   httpHeaders: [
