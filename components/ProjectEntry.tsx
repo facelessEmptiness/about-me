@@ -1,23 +1,31 @@
 import type { Project } from "@/content/profile";
-import { Bullets, Field } from "@/components/Panel";
+import { Bullets, Ext, MdHeading } from "@/components/term";
 
-export function ProjectEntry({ project, showName = true }: { project: Project; showName?: boolean }) {
+/** Проект в виде `cat README.md`: заголовок, описание, стек, вклад, ссылки. */
+export function ProjectEntry({ project }: { project: Project }) {
   return (
-    <article className="space-y-3">
-      {showName && <h3 className="font-bold text-green">{project.name}</h3>}
-      <p className="text-dim">
+    <article className="space-y-2">
+      <MdHeading>{project.name}</MdHeading>
+      <p className="text-subtext">
         {project.kind}
         {project.period ? `, ${project.period}` : ""}
       </p>
       <p>{project.summary}</p>
-      <Field label="stack">{project.stack.join(", ")}</Field>
-      {project.contribution.length > 0 && <Bullets items={project.contribution} />}
+      <p>
+        <span className="text-yellow">**Стек:**</span> {project.stack.join(", ")}
+      </p>
+      {project.contribution.length > 0 && (
+        <>
+          <MdHeading level={2}>Мой вклад</MdHeading>
+          <Bullets items={project.contribution} />
+        </>
+      )}
       {project.links.length > 0 && (
         <p className="flex flex-wrap gap-x-5">
           {project.links.map((l) => (
-            <a key={l.href} href={l.href} className="text-cyan underline hover:text-green">
+            <Ext key={l.href} href={l.href}>
               {l.label}
-            </a>
+            </Ext>
           ))}
         </p>
       )}

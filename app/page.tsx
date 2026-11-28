@@ -1,18 +1,23 @@
-import type { CSSProperties } from "react";
-import { Bullets, Field, Panel } from "@/components/Panel";
+import { Fastfetch } from "@/components/Fastfetch";
+import { GhosttyWindow } from "@/components/GhosttyWindow";
 import { ProjectEntry } from "@/components/ProjectEntry";
+import { Chevron, StarshipPrompt } from "@/components/StarshipPrompt";
 import { Terminal } from "@/components/Terminal";
+import { Bullets, CommandBlock, Ext, MdHeading } from "@/components/term";
 import { profile } from "@/content/profile";
 
-const bootLog = [
-  "mount /profile",
-  `load experience (${profile.experience.length})`,
-  "start claude-code",
-  "listen telegram, github",
+const projectDirs = [
+  { dir: "careerbond/", project: profile.mainProject, note: "главный проект" },
+  ...profile.aiProjects.items.map((p) => ({ dir: `${slug(p.name)}/`, project: p, note: "закрытый, AI-разработка" })),
+  { dir: "url-shortener/", project: profile.petProject, note: "пет-проект" },
 ];
 
+function slug(name: string) {
+  return name.toLowerCase().includes("бот") ? "mentor-bots" : "association-platform";
+}
+
 const skillsUsed = [
-  ["grilling", "прожарка требований"],
+  ["grilling", "прожарка требований до кода"],
   ["domain-modeling", "глоссарий и ADR"],
   ["codebase-design", "структура модулей"],
   ["frontend-design", "дизайн"],
@@ -21,158 +26,151 @@ const skillsUsed = [
 
 export default function Home() {
   return (
-    <main className="mx-auto grid max-w-[1680px] grid-cols-1 gap-x-3 gap-y-4 px-3 py-6 md:grid-cols-2 lg:grid-cols-12">
-      <h1 className="sr-only">{profile.name}</h1>
-
-      <Panel id="whoami" title="whoami" className="md:col-span-2 lg:col-span-4">
-        <div className="space-y-4">
-          <div>
-            <p className="text-2xl font-bold text-green sm:text-3xl">{profile.name}</p>
-            <p className="mt-1">{profile.headline}</p>
-          </div>
-
-          <div aria-hidden className="text-[13px]">
-            <p>
-              <span className="text-dim">HTTP/1.1</span> <span className="font-bold text-green">200 OK</span>
-            </p>
-            {profile.httpHeaders.map(([key, value]) => (
-              <p key={key}>
-                <span className="text-cyan">{key}</span>
-                <span className="text-dim">: </span>
-                {value}
-              </p>
-            ))}
-          </div>
-
-          <div aria-hidden className="text-[13px] text-dim">
-            {bootLog.map((line, i) => (
-              <p key={line} className="boot-line" style={{ "--i": i } as CSSProperties}>
-                [ <span className="text-green">OK</span> ] {line}
-              </p>
-            ))}
-          </div>
-
-          <p className="flex flex-wrap gap-x-6">
-            {profile.contacts.map((c) => (
-              <a key={c.label} href={c.href} className="text-cyan underline hover:text-green">
-                {c.label}
-              </a>
-            ))}
-          </p>
+    <GhosttyWindow title="nadir@about-me: ~">
+      <main className="text-[13px] leading-[1.65] sm:text-[14.5px]">
+        <div id="fetch" className="scroll-mt-4">
+          <Fastfetch />
         </div>
-      </Panel>
 
-      <Panel id="careerbond" title={`${profile.mainProject.name} — главный проект`} className="lg:col-span-5">
-        <ProjectEntry project={profile.mainProject} showName={false} />
-      </Panel>
-
-      <Panel id="git" title="git: about-me" className="lg:col-span-3">
-        <div className="space-y-3">
-          <Field label="branch">feature/about-page → main (PR)</Field>
-          <p>Страница сделана через Claude Code. Скиллы:</p>
-          <ul>
-            {skillsUsed.map(([name, use]) => (
-              <li key={name}>
-                <span className="text-green">{name}</span>
-                <span className="text-dim"> {use}</span>
-              </li>
-            ))}
-          </ul>
-          <p>
-            <a href={profile.repo} className="text-cyan underline hover:text-green">
-              README: как я работал с Claude Code
-            </a>
-          </p>
-        </div>
-      </Panel>
-
-      <Panel id="ai-work" title="AI-разработка" className="md:col-span-2 lg:col-span-7">
-        <p>{profile.aiProjects.intro}</p>
-        <p className="mt-1 text-dim">Заказчик: {profile.aiProjects.client}. Код закрыт, поэтому без ссылок.</p>
-        <div className="mt-5 grid gap-6 xl:grid-cols-2">
-          {profile.aiProjects.items.map((p) => (
-            <ProjectEntry key={p.name} project={p} />
-          ))}
-        </div>
-      </Panel>
-
-      <Panel id="experience" title="experience" className="md:col-span-2 lg:col-span-5">
-        <ol className="space-y-5">
-          {profile.experience.map((e) => (
-            <li key={e.company}>
-              <p>
-                <span className="font-bold text-green">{e.company}</span>
-                <span className="text-dim"> {e.period}</span>
-              </p>
-              <p className="text-yellow">{e.role}</p>
-              <div className="mt-1">
-                <Bullets items={e.points} />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Panel>
-
-      <Panel id="about" title="about" className="lg:col-span-4">
-        <div className="space-y-3">
-          {profile.about.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-          {profile.interests.map((i) => (
-            <div key={i.title}>
-              <p className="font-bold text-green">{i.title}</p>
-              <p>{i.text}</p>
-            </div>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel id="skills" title="skills" className="lg:col-span-4">
-        <dl className="space-y-2">
-          {profile.skills.map((s) => (
-            <div key={s.group}>
-              <dt className="text-cyan">{s.group}</dt>
-              <dd>{s.items.join(", ")}</dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
-
-      <Panel id="learning" title="todo: чему хочу научиться" className="md:col-span-2 lg:col-span-4">
-        <ul className="space-y-3">
-          {profile.learning.map((l) => (
-            <li key={l.title} className="grid grid-cols-[2.5rem_1fr]">
-              <span aria-hidden className="text-dim">
-                [ ]
-              </span>
-              <span>
-                <span className="font-bold text-green">{l.title}</span>
-                <br />
-                {l.text}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-
-      <Panel id="url-shortener" title={profile.petProject.name} className="lg:col-span-6">
-        <ProjectEntry project={profile.petProject} showName={false} />
-      </Panel>
-
-      <Panel id="education" title="education" className="lg:col-span-6">
-        <div className="space-y-3">
-          <p>
-            <span className="font-bold text-green">{profile.education.school}</span>
-            <span className="text-dim"> {profile.education.period}</span>
-          </p>
-          <p>{profile.education.degree}</p>
-          <Field label="языки">{profile.languages.join(", ")}</Field>
-        </div>
-      </Panel>
-
-      <Panel id="terminal" title="terminal" className="md:col-span-2 lg:col-span-12">
         <Terminal />
-      </Panel>
-    </main>
+
+        <div className="mt-6 border-t border-surface0/70">
+          <CommandBlock id="about" command="cat about.md">
+            <div className="max-w-[90ch] space-y-2">
+              <MdHeading>О себе</MdHeading>
+              {profile.about.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              <MdHeading level={2}>Интересы</MdHeading>
+              {profile.interests.map((i) => (
+                <p key={i.title}>
+                  <span className="font-bold text-yellow">**{i.title}**</span> — {i.text}
+                </p>
+              ))}
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="projects" command="ls -l ~/projects">
+            <p className="text-subtext">total {projectDirs.length}</p>
+            <ul className="overflow-x-auto">
+              {projectDirs.map(({ dir, project, note }) => (
+                <li key={dir} className="whitespace-pre">
+                  <span className="text-subtext">drwxr-xr-x </span>
+                  <span className="font-bold text-blue">{dir.padEnd(23)}</span>
+                  <span className="text-overlay"> {note}: </span>
+                  {project.stack.slice(0, 4).join(", ")}
+                </li>
+              ))}
+            </ul>
+          </CommandBlock>
+
+          <CommandBlock id="careerbond" command="cat projects/careerbond/README.md">
+            <div className="max-w-[90ch]">
+              <ProjectEntry project={profile.mainProject} />
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="ai-work" command="cat ai-work.md">
+            <MdHeading>AI-разработка: {profile.aiProjects.client}</MdHeading>
+            <p className="mt-2 max-w-[90ch]">{profile.aiProjects.intro}</p>
+            <p className="text-subtext">&gt; Код закрыт, поэтому без ссылок.</p>
+            <div className="mt-4 grid gap-6 lg:grid-cols-2">
+              {profile.aiProjects.items.map((p) => (
+                <ProjectEntry key={p.name} project={p} />
+              ))}
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="url-shortener" command="cat projects/url-shortener/README.md">
+            <div className="max-w-[90ch]">
+              <ProjectEntry project={profile.petProject} />
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="experience" command="cat experience.log">
+            <ol className="max-w-[100ch] space-y-3">
+              {profile.experience.map((e) => (
+                <li key={e.company}>
+                  <p>
+                    <span className="text-peach">[{e.period}]</span>{" "}
+                    <span className="font-bold text-green">{e.company}</span>{" "}
+                    <span className="text-subtext">{e.role}</span>
+                  </p>
+                  <div className="pl-4">
+                    <Bullets items={e.points} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </CommandBlock>
+
+          <CommandBlock id="skills" command="cat skills.toml">
+            <div className="space-y-1.5">
+              {profile.skills.map((s) => (
+                <p key={s.group}>
+                  <span className="text-mauve">[{s.group}]</span>
+                  <br />
+                  <span className="text-blue">items</span> <span className="text-overlay">=</span>{" "}
+                  <span className="text-overlay">[</span>
+                  {s.items.map((item, i) => (
+                    <span key={item}>
+                      <span className="text-green">&quot;{item}&quot;</span>
+                      {i < s.items.length - 1 && <span className="text-overlay">, </span>}
+                    </span>
+                  ))}
+                  <span className="text-overlay">]</span>
+                </p>
+              ))}
+              <p className="pt-2">
+                <span className="text-mauve">[languages]</span>
+                <br />
+                {profile.languages.join(", ")}
+              </p>
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="todo" command="cat todo.md">
+            <MdHeading>Чему хочу научиться</MdHeading>
+            <ul className="mt-2 max-w-[90ch] space-y-2">
+              {profile.learning.map((l) => (
+                <li key={l.title} className="grid grid-cols-[3.2rem_1fr]">
+                  <span aria-hidden className="text-peach">
+                    - [ ]
+                  </span>
+                  <span>
+                    <span className="font-bold text-yellow">{l.title}.</span> {l.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CommandBlock>
+
+          <CommandBlock id="colophon" command="cat .claude/skills/SOURCES.md">
+            <p className="max-w-[90ch]">
+              Эта страница сделана через Claude Code в ветке <span className="text-yellow">feature/about-page</span> и
+              попала в main через pull request. Скиллы:
+            </p>
+            <ul className="mt-2">
+              {skillsUsed.map(([name, use]) => (
+                <li key={name} className="sm:whitespace-pre">
+                  <span className="text-green">{name.padEnd(31)}</span>
+                  <span className="text-subtext">{use}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3">
+              <Ext href={profile.repo}>README: как я работал с Claude Code, где агент ошибался</Ext>
+            </p>
+          </CommandBlock>
+
+          <div aria-hidden className="pt-5 pb-2">
+            <StarshipPrompt />
+            <p className="mt-0.5">
+              <Chevron /> <span className="cursor" />
+            </p>
+          </div>
+        </div>
+      </main>
+    </GhosttyWindow>
   );
 }
