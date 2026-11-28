@@ -26,23 +26,24 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "#17161d",
-          color: "#e7e4ef",
+          background: "#0c0f0c",
+          border: "2px solid #2ea043",
+          color: "#d6dccf",
           fontFamily: "JetBrains Mono",
         }}
       >
-        <div style={{ display: "flex", fontSize: 30, color: "#9a94ac" }}>
-          HTTP/1.1&nbsp;<span style={{ color: "#86d69c", fontWeight: 700 }}>200 OK</span>
+        <div style={{ display: "flex", fontSize: 30, color: "#7d8590" }}>
+          HTTP/1.1&nbsp;<span style={{ color: "#4ade80", fontWeight: 700 }}>200 OK</span>
         </div>
         {profile.httpHeaders
           .filter(([key]) => key === "X-Open-To")
           .map(([key, value]) => (
             <div key={key} style={{ display: "flex", fontSize: 30, marginTop: 8 }}>
-              <span style={{ color: "#b49cff" }}>{key}:</span>&nbsp;{value}
+              <span style={{ color: "#56b6c2" }}>{key}:</span>&nbsp;{value}
             </div>
           ))}
-        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 56 }}>{profile.name}</div>
-        <div style={{ fontSize: 36, marginTop: 20, color: "#e7e4ef", maxWidth: 980, lineHeight: 1.35 }}>
+        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 56, color: "#4ade80" }}>{profile.name}</div>
+        <div style={{ fontSize: 36, marginTop: 20, color: "#d6dccf", maxWidth: 980, lineHeight: 1.35 }}>
           {profile.headline}
         </div>
       </div>
