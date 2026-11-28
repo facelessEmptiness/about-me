@@ -32,3 +32,5 @@
 - **Флаг темы не сработал.** Скриншоты светлой и тёмной темы совпали до байта: `--force-prefers-color-scheme` в этой версии Chrome ничего не делает. Заметили по одинаковому размеру файлов, переключились на `--blink-settings=preferredColorScheme=0`.
 - **Переполнение на мобильном.** На ширине 390 px строка `X-Learning: next.js, ai-product-engineering` выходила за край блока. Сократили до `next.js, ai-products`.
 - **Повтор «Пет-проект».** Это слово стояло и в заголовке секции, и в подписи проекта. В подпись поставили факт из README: «По заданию roadmap.sh».
+- **OG-картинка и `localhost`.** Локально в `og:image` стоит `http://localhost:3000`. Проверили по исходникам Next (`lib/metadata/resolvers/resolve-url.js`): на Vercel адрес берётся из `VERCEL_PROJECT_PRODUCTION_URL`, поэтому `metadataBase` не нужен. После деплоя это нужно перепроверить.
+- **Кириллица в OG-картинке.** Встроенный шрифт `ImageResponse` может не содержать кириллицу, поэтому явно подключили TTF JetBrains Mono (лицензия OFL в `assets/fonts/`). Картинку проверили глазами.
