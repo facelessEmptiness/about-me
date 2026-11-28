@@ -18,7 +18,7 @@ export function StarshipPrompt({ time }: { time?: ReactNode }) {
         </span>
         <span className="pl-seg hidden bg-yellow sm:inline">
           <GitBranch className={icon} />
-          feature/about-page
+          main
         </span>
         <span className="pl-seg hidden bg-green sm:inline">
           <Hexagon className={icon} />
