@@ -1,92 +1,109 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Chevron, StarshipPrompt } from "@/components/StarshipPrompt";
 import { profile } from "@/content/profile";
 
-type Tone = "fg" | "dim" | "green" | "yellow" | "cyan" | "red";
-type Line = { text: string; tone?: Tone; href?: string };
-type Command = { help: string; panel?: string; run: () => Line[] };
+type Tone = "text" | "subtext" | "overlay" | "green" | "yellow" | "blue" | "sapphire" | "mauve" | "red" | "peach";
+type Line = { text: string; tone?: Tone; href?: string; echo?: boolean; ok?: boolean };
+type Command = { help: string; block?: string; run: () => Line[] };
 
 const toneClass: Record<Tone, string> = {
-  fg: "text-fg",
-  dim: "text-dim",
+  text: "text-text",
+  subtext: "text-subtext",
+  overlay: "text-overlay",
   green: "text-green",
   yellow: "text-yellow",
-  cyan: "text-cyan",
+  blue: "text-blue",
+  sapphire: "text-sapphire",
+  mauve: "text-mauve",
   red: "text-red",
+  peach: "text-peach",
 };
-
-const PROMPT = "nadir@about-me:~$";
 
 const commands: Record<string, Command> = {
   help: {
     help: "список команд",
     run: () => [
-      { text: "Доступные команды:", tone: "yellow" },
+      { text: "Команды:", tone: "mauve" },
       ...Object.entries(commands).map(([name, c]) => ({ text: `  ${name.padEnd(12)}${c.help}` })),
     ],
   },
   whoami: {
     help: "кто я",
-    panel: "whoami",
-    run: () => [{ text: profile.name, tone: "green" }, { text: profile.headline }],
+    block: "fetch",
+    run: () => [{ text: profile.name, tone: "mauve" }, { text: profile.headline }],
   },
   projects: {
     help: "проекты",
-    panel: "careerbond",
+    block: "projects",
     run: () => [
-      { text: `${profile.mainProject.name}  — ${profile.mainProject.kind.toLowerCase()}`, tone: "green" },
-      ...profile.aiProjects.items.map((p) => ({ text: `${p.name}  — ${p.kind.toLowerCase()}` })),
-      { text: `${profile.petProject.name}  — ${profile.petProject.kind.toLowerCase()}` },
+      { text: `${profile.mainProject.name}/  ${profile.mainProject.kind.toLowerCase()}`, tone: "blue" },
+      ...profile.aiProjects.items.map((p) => ({ text: `${p.name}/  ${p.kind.toLowerCase()}`, tone: "blue" as Tone })),
+      { text: `${profile.petProject.name}/  ${profile.petProject.kind.toLowerCase()}`, tone: "blue" },
     ],
   },
   ai: {
     help: "как я работаю с Claude Code",
-    panel: "ai-work",
+    block: "ai-work",
     run: () => [{ text: profile.aiProjects.intro }],
   },
   experience: {
     help: "стажировки",
-    panel: "experience",
+    block: "experience",
     run: () => profile.experience.map((e) => ({ text: `${e.period.padEnd(28)}${e.company}` })),
   },
   skills: {
     help: "навыки",
-    panel: "skills",
+    block: "skills",
     run: () => profile.skills.map((s) => ({ text: `${s.group}: ${s.items.join(", ")}` })),
   },
   contacts: {
     help: "как со мной связаться",
-    panel: "whoami",
-    run: () => profile.contacts.map((c) => ({ text: `${c.label}: ${c.href}`, tone: "cyan" as Tone, href: c.href })),
+    block: "fetch",
+    run: () => profile.contacts.map((c) => ({ text: `${c.label}: ${c.href}`, tone: "sapphire" as Tone, href: c.href })),
   },
   sudo: {
     help: "попробуйте",
-    run: () => [{ text: "Permission denied: основы ИБ я как раз изучаю.", tone: "red" }],
+    run: () => [{ text: "nadir is not in the sudoers file. Основы ИБ я как раз изучаю.", tone: "red" }],
   },
-  clear: { help: "очистить экран", run: () => [] },
+  clear: { help: "очистить вывод", run: () => [] },
 };
 
-const greeting: Line[] = [{ text: "Введите 'help', чтобы увидеть команды.", tone: "dim" }];
+/** Ошибочные команды «возвращают» ненулевой код: ❯ краснеет, как в Starship. */
+const failing = new Set(["sudo"]);
 
-function flashPanel(id: string) {
+function flashBlock(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
   el.scrollIntoView({ block: "start" });
-  el.classList.remove("panel-flash");
+  el.classList.remove("block-flash");
   void el.offsetWidth; // перезапуск CSS-анимации
-  el.classList.add("panel-flash");
+  el.classList.add("block-flash");
+}
+
+function useClock() {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const tick = () => setTime(new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }));
+    tick();
+    const id = setInterval(tick, 10_000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
 }
 
 export function Terminal() {
-  const [history, setHistory] = useState<Line[]>(greeting);
+  const [history, setHistory] = useState<Line[]>([]);
   const [input, setInput] = useState("");
   const [past, setPast] = useState<string[]>([]);
   const [cursor, setCursor] = useState(-1);
+  const [lastOk, setLastOk] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
+  const time = useClock();
 
-  // Прокручиваем только окно вывода, не всю страницу (scrollIntoView утащил бы страницу вниз при загрузке).
+  // Прокручиваем только окно вывода, не всю страницу.
   useEffect(() => {
     const el = outputRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -94,25 +111,25 @@ export function Terminal() {
 
   function execute(raw: string) {
     const name = raw.trim().toLowerCase();
-    const echo: Line = { text: `${PROMPT} ${raw}`, tone: "dim" };
-    if (!name) {
-      setHistory((h) => [...h, echo]);
-      return;
-    }
+    if (!name) return;
     setPast((p) => [raw, ...p]);
     setCursor(-1);
 
-    const command = commands[name];
     if (name === "clear") {
       setHistory([]);
+      setLastOk(true);
       return;
     }
+    const command = commands[name];
+    const ok = Boolean(command) && !failing.has(name);
+    const echo: Line = { text: raw, echo: true, ok: lastOk };
+    setLastOk(ok);
     if (!command) {
-      setHistory((h) => [...h, echo, { text: `command not found: ${name}. Введите 'help'.`, tone: "red" }]);
+      setHistory((h) => [...h, echo, { text: `bash: ${name}: command not found. Введите 'help'.`, tone: "red" }]);
       return;
     }
     setHistory((h) => [...h, echo, ...command.run()]);
-    if (command.panel) flashPanel(command.panel);
+    if (command.block) flashBlock(command.block);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
@@ -129,39 +146,51 @@ export function Terminal() {
       const next = cursor - 1;
       setCursor(Math.max(next, -1));
       setInput(next >= 0 ? past[next] : "");
+    } else if (e.key === "l" && e.ctrlKey) {
+      e.preventDefault();
+      setHistory([]);
     }
   }
 
   return (
-    <div onClick={() => inputRef.current?.focus()} className="cursor-text">
-      <div ref={outputRef} aria-live="polite" className="max-h-72 overflow-y-auto whitespace-pre-wrap">
-        {history.map((line, i) => (
-          <p key={i} className={toneClass[line.tone ?? "fg"]}>
-            {line.href ? (
-              <a href={line.href} className="underline hover:text-green">
-                {line.text}
-              </a>
-            ) : (
-              line.text
-            )}
-          </p>
-        ))}
-      </div>
-      <label className="mt-1 flex items-center gap-2">
-        <span className="shrink-0 text-green">{PROMPT}</span>
+    <section aria-label="Командная строка" className="mt-6" onClick={() => inputRef.current?.focus()}>
+      <StarshipPrompt time={time ?? "--:--"} />
+      <label className="mt-0.5 flex items-center gap-2">
+        <Chevron ok={lastOk} />
         <span className="sr-only">Команда</span>
         <input
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
+          placeholder="help"
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
           enterKeyHint="send"
-          className="min-w-0 flex-1 bg-transparent text-fg caret-green outline-none"
+          className="min-w-0 flex-1 bg-transparent text-text caret-rosewater outline-none placeholder:text-overlay"
         />
       </label>
-    </div>
+
+      <div ref={outputRef} aria-live="polite" className="mt-1 max-h-80 overflow-y-auto whitespace-pre-wrap">
+        {history.map((line, i) =>
+          line.echo ? (
+            <p key={i} className="mt-2 first:mt-0">
+              <Chevron ok={line.ok} /> {line.text}
+            </p>
+          ) : (
+            <p key={i} className={toneClass[line.tone ?? "text"]}>
+              {line.href ? (
+                <a href={line.href} className="underline hover:text-sapphire">
+                  {line.text}
+                </a>
+              ) : (
+                line.text
+              )}
+            </p>
+          ),
+        )}
+      </div>
+    </section>
   );
 }
