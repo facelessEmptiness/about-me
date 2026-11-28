@@ -1,137 +1,178 @@
-import { Hero } from "@/components/Hero";
+import type { CSSProperties } from "react";
+import { Bullets, Field, Panel } from "@/components/Panel";
 import { ProjectEntry } from "@/components/ProjectEntry";
-import { Section } from "@/components/Section";
+import { Terminal } from "@/components/Terminal";
 import { profile } from "@/content/profile";
 
+const bootLog = [
+  "mount /profile",
+  `load experience (${profile.experience.length})`,
+  "start claude-code",
+  "listen telegram, github",
+];
+
 const skillsUsed = [
-  ["grilling, grill-with-docs", "прожарка требований до кода"],
+  ["grilling", "прожарка требований"],
   ["domain-modeling", "глоссарий и ADR"],
   ["codebase-design", "структура модулей"],
-  ["frontend-design", "визуальное направление"],
-  ["improve-codebase-architecture", "ревью перед pull request"],
+  ["frontend-design", "дизайн"],
+  ["improve-codebase-architecture", "ревью перед PR"],
 ];
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-3xl px-5 sm:px-8">
-      <Hero />
+    <main className="mx-auto grid max-w-[1680px] grid-cols-1 gap-x-3 gap-y-4 px-3 py-6 md:grid-cols-2 lg:grid-cols-12">
+      <h1 className="sr-only">{profile.name}</h1>
 
-      <Section id="about" title="Обо мне">
-        <div className="max-w-[68ch] space-y-4">
-          {profile.about.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+      <Panel id="whoami" title="whoami" className="md:col-span-2 lg:col-span-4">
+        <div className="space-y-4">
+          <div>
+            <p className="text-2xl font-bold text-green sm:text-3xl">{profile.name}</p>
+            <p className="mt-1">{profile.headline}</p>
+          </div>
+
+          <div aria-hidden className="text-[13px]">
+            <p>
+              <span className="text-dim">HTTP/1.1</span> <span className="font-bold text-green">200 OK</span>
+            </p>
+            {profile.httpHeaders.map(([key, value]) => (
+              <p key={key}>
+                <span className="text-cyan">{key}</span>
+                <span className="text-dim">: </span>
+                {value}
+              </p>
+            ))}
+          </div>
+
+          <div aria-hidden className="text-[13px] text-dim">
+            {bootLog.map((line, i) => (
+              <p key={line} className="boot-line" style={{ "--i": i } as CSSProperties}>
+                [ <span className="text-green">OK</span> ] {line}
+              </p>
+            ))}
+          </div>
+
+          <p className="flex flex-wrap gap-x-6">
+            {profile.contacts.map((c) => (
+              <a key={c.label} href={c.href} className="text-cyan underline hover:text-green">
+                {c.label}
+              </a>
+            ))}
+          </p>
         </div>
-        <dl className="mt-8 grid gap-6 sm:grid-cols-2">
-          {profile.interests.map((i) => (
-            <div key={i.title}>
-              <dt className="font-mono font-semibold">{i.title}</dt>
-              <dd className="mt-1 text-fg/85">{i.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+      </Panel>
 
-      <Section id="main-project" title="Главный проект">
-        <ProjectEntry project={profile.mainProject} lead />
-      </Section>
+      <Panel id="careerbond" title={`${profile.mainProject.name} — главный проект`} className="lg:col-span-5">
+        <ProjectEntry project={profile.mainProject} showName={false} />
+      </Panel>
 
-      <Section id="ai" title="AI-разработка">
-        <p className="max-w-[68ch]">
-          {profile.aiProjects.intro} Заказчик — {profile.aiProjects.client}; код закрыт, поэтому без ссылок.
-        </p>
-        <div className="mt-8">
+      <Panel id="git" title="git: about-me" className="lg:col-span-3">
+        <div className="space-y-3">
+          <Field label="branch">feature/about-page → main (PR)</Field>
+          <p>Страница сделана через Claude Code. Скиллы:</p>
+          <ul>
+            {skillsUsed.map(([name, use]) => (
+              <li key={name}>
+                <span className="text-green">{name}</span>
+                <span className="text-dim"> {use}</span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <a href={profile.repo} className="text-cyan underline hover:text-green">
+              README: как я работал с Claude Code
+            </a>
+          </p>
+        </div>
+      </Panel>
+
+      <Panel id="ai-work" title="AI-разработка" className="md:col-span-2 lg:col-span-7">
+        <p>{profile.aiProjects.intro}</p>
+        <p className="mt-1 text-dim">Заказчик: {profile.aiProjects.client}. Код закрыт, поэтому без ссылок.</p>
+        <div className="mt-5 grid gap-6 xl:grid-cols-2">
           {profile.aiProjects.items.map((p) => (
             <ProjectEntry key={p.name} project={p} />
           ))}
         </div>
-      </Section>
+      </Panel>
 
-      <Section id="pet" title="Пет-проект">
-        <ProjectEntry project={profile.petProject} />
-      </Section>
-
-      <Section id="experience" title="Опыт">
-        <ol className="space-y-8">
+      <Panel id="experience" title="experience" className="md:col-span-2 lg:col-span-5">
+        <ol className="space-y-5">
           {profile.experience.map((e) => (
-            <li key={e.company} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
-              <p className="text-sm text-muted sm:pt-1">{e.period}</p>
-              <div>
-                <h3 className="font-semibold">
-                  {e.company}
-                  <span className="font-normal text-muted">, {e.role.toLowerCase()}</span>
-                </h3>
-                <ul className="mt-2 max-w-[62ch] space-y-1">
-                  {e.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
+            <li key={e.company}>
+              <p>
+                <span className="font-bold text-green">{e.company}</span>
+                <span className="text-dim"> {e.period}</span>
+              </p>
+              <p className="text-yellow">{e.role}</p>
+              <div className="mt-1">
+                <Bullets items={e.points} />
               </div>
             </li>
           ))}
         </ol>
-      </Section>
+      </Panel>
 
-      <Section id="education" title="Учёба и навыки">
-        <p>
-          <span className="font-semibold">{profile.education.school}</span>, {profile.education.degree.toLowerCase()},{" "}
-          {profile.education.period}
-        </p>
-        <p className="mt-1 text-muted">{profile.languages.join("; ")}</p>
-        <dl className="mt-8 space-y-2">
+      <Panel id="about" title="about" className="lg:col-span-4">
+        <div className="space-y-3">
+          {profile.about.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          {profile.interests.map((i) => (
+            <div key={i.title}>
+              <p className="font-bold text-green">{i.title}</p>
+              <p>{i.text}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel id="skills" title="skills" className="lg:col-span-4">
+        <dl className="space-y-2">
           {profile.skills.map((s) => (
-            <div key={s.group} className="grid gap-x-6 sm:grid-cols-[11rem_1fr]">
-              <dt className="text-muted">{s.group}</dt>
+            <div key={s.group}>
+              <dt className="text-cyan">{s.group}</dt>
               <dd>{s.items.join(", ")}</dd>
             </div>
           ))}
         </dl>
-      </Section>
+      </Panel>
 
-      <Section id="learning" title="Чему хочу научиться">
-        <dl className="grid gap-6 sm:grid-cols-3">
+      <Panel id="learning" title="todo: чему хочу научиться" className="md:col-span-2 lg:col-span-4">
+        <ul className="space-y-3">
           {profile.learning.map((l) => (
-            <div key={l.title}>
-              <dt className="font-mono font-semibold">{l.title}</dt>
-              <dd className="mt-1 text-fg/85">{l.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section id="colophon" title="Как сделана эта страница">
-        <p className="max-w-[68ch]">
-          Next.js и Vercel, через Claude Code. Работа шла в отдельной ветке и попала в main через pull request. В
-          репозитории есть журнал решений и разбор: что я поручал агенту, что правил сам и где агент ошибался.
-        </p>
-        <ul className="mt-6 space-y-1">
-          {skillsUsed.map(([name, use]) => (
-            <li key={name}>
-              <code className="font-mono text-[15px] text-accent">{name}</code>
-              <span className="text-muted"> — {use}</span>
+            <li key={l.title} className="grid grid-cols-[2.5rem_1fr]">
+              <span aria-hidden className="text-dim">
+                [ ]
+              </span>
+              <span>
+                <span className="font-bold text-green">{l.title}</span>
+                <br />
+                {l.text}
+              </span>
             </li>
           ))}
         </ul>
-        <p className="mt-6">
-          <a href={profile.repo} className="text-accent underline hover:no-underline">
-            Репозиторий и README
-          </a>
-        </p>
-      </Section>
+      </Panel>
 
-      <footer className="border-t border-line py-10 text-sm text-muted">
-        <p>
-          {profile.name}:{" "}
-          {profile.contacts.map((c, i) => (
-            <span key={c.label}>
-              {i > 0 && ", "}
-              <a href={c.href} className="underline hover:no-underline">
-                {c.label}
-              </a>
-            </span>
-          ))}
-        </p>
-      </footer>
+      <Panel id="url-shortener" title={profile.petProject.name} className="lg:col-span-6">
+        <ProjectEntry project={profile.petProject} showName={false} />
+      </Panel>
+
+      <Panel id="education" title="education" className="lg:col-span-6">
+        <div className="space-y-3">
+          <p>
+            <span className="font-bold text-green">{profile.education.school}</span>
+            <span className="text-dim"> {profile.education.period}</span>
+          </p>
+          <p>{profile.education.degree}</p>
+          <Field label="языки">{profile.languages.join(", ")}</Field>
+        </div>
+      </Panel>
+
+      <Panel id="terminal" title="terminal" className="md:col-span-2 lg:col-span-12">
+        <Terminal />
+      </Panel>
     </main>
   );
 }

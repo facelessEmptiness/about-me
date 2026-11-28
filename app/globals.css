@@ -1,48 +1,33 @@
 @import "tailwindcss";
 
+/* Терминал всегда тёмный: одна тема, ANSI-подобные акценты. */
 :root {
-  --bg: #f7f6fa;
-  --fg: #1c1a24;
-  --muted: #5e5870;
-  --line: #e2dfea;
-  --accent: #6a45d9;
-  --ok: #1f7a43;
-  --code-bg: #efedf5;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17161d;
-    --fg: #e7e4ef;
-    --muted: #9a94ac;
-    --line: #2e2b3a;
-    --accent: #b49cff;
-    --ok: #86d69c;
-    --code-bg: #201e29;
-  }
+  --bg: #0c0f0c;
+  --fg: #d6dccf;
+  --dim: #7d8590;
+  --line: #2ea043;
+  --green: #4ade80;
+  --yellow: #e5c07b;
+  --cyan: #56b6c2;
+  --red: #e06c75;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
-  --color-muted: var(--muted);
+  --color-dim: var(--dim);
   --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-ok: var(--ok);
-  --color-code: var(--code-bg);
-  --font-sans: var(--font-plex);
+  --color-green: var(--green);
+  --color-yellow: var(--yellow);
+  --color-cyan: var(--cyan);
+  --color-red: var(--red);
   --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-jetbrains);
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: dark;
   scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 body {
@@ -56,12 +41,71 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 1px dashed var(--green);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--green);
   color: var(--bg);
+}
+
+/* Мигающий курсор */
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--green);
+  animation: blink 1.05s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Boot-лог: строки появляются по очереди, задержка задаётся через --i */
+.boot-line {
+  opacity: 0;
+  animation: appear 0s steps(1) forwards;
+  animation-delay: calc(var(--i) * 220ms + 150ms);
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Подсветка панели, к которой перешли из терминала */
+.panel-flash {
+  animation: flash 1.4s ease-out;
+}
+
+@keyframes flash {
+  0%,
+  30% {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 1px var(--yellow);
+  }
+  100% {
+    border-color: var(--line);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cursor,
+  .panel-flash {
+    animation: none;
+  }
+  .boot-line {
+    opacity: 1;
+    animation: none;
+  }
 }
