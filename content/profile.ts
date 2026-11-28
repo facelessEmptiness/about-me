@@ -110,7 +110,7 @@ export const profile = {
 
   petProject: {
     name: "URL Shortener",
-    kind: "Пет-проект",
+    kind: "По заданию roadmap.sh",
     summary:
       "REST API для коротких ссылок: создание, редирект и статистика переходов. Слои handler → service → repository, Redis для кэша и ограничения частоты запросов.",
     stack: ["Go", "Gin", "PostgreSQL", "Redis", "Docker Compose"],

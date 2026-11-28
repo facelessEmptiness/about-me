@@ -1,69 +1,137 @@
-import Image from "next/image";
+import { Hero } from "@/components/Hero";
+import { ProjectEntry } from "@/components/ProjectEntry";
+import { Section } from "@/components/Section";
+import { profile } from "@/content/profile";
+
+const skillsUsed = [
+  ["grilling, grill-with-docs", "прожарка требований до кода"],
+  ["domain-modeling", "глоссарий и ADR"],
+  ["codebase-design", "структура модулей"],
+  ["frontend-design", "визуальное направление"],
+  ["improve-codebase-architecture", "ревью перед pull request"],
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto max-w-3xl px-5 sm:px-8">
+      <Hero />
+
+      <Section id="about" title="Обо мне">
+        <div className="max-w-[68ch] space-y-4">
+          {profile.about.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <dl className="mt-8 grid gap-6 sm:grid-cols-2">
+          {profile.interests.map((i) => (
+            <div key={i.title}>
+              <dt className="font-mono font-semibold">{i.title}</dt>
+              <dd className="mt-1 text-fg/85">{i.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id="main-project" title="Главный проект">
+        <ProjectEntry project={profile.mainProject} lead />
+      </Section>
+
+      <Section id="ai" title="AI-разработка">
+        <p className="max-w-[68ch]">
+          {profile.aiProjects.intro} Заказчик — {profile.aiProjects.client}; код закрыт, поэтому без ссылок.
+        </p>
+        <div className="mt-8">
+          {profile.aiProjects.items.map((p) => (
+            <ProjectEntry key={p.name} project={p} />
+          ))}
         </div>
-      </main>
-    </div>
+      </Section>
+
+      <Section id="pet" title="Пет-проект">
+        <ProjectEntry project={profile.petProject} />
+      </Section>
+
+      <Section id="experience" title="Опыт">
+        <ol className="space-y-8">
+          {profile.experience.map((e) => (
+            <li key={e.company} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
+              <p className="text-sm text-muted sm:pt-1">{e.period}</p>
+              <div>
+                <h3 className="font-semibold">
+                  {e.company}
+                  <span className="font-normal text-muted">, {e.role.toLowerCase()}</span>
+                </h3>
+                <ul className="mt-2 max-w-[62ch] space-y-1">
+                  {e.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="education" title="Учёба и навыки">
+        <p>
+          <span className="font-semibold">{profile.education.school}</span>, {profile.education.degree.toLowerCase()},{" "}
+          {profile.education.period}
+        </p>
+        <p className="mt-1 text-muted">{profile.languages.join("; ")}</p>
+        <dl className="mt-8 space-y-2">
+          {profile.skills.map((s) => (
+            <div key={s.group} className="grid gap-x-6 sm:grid-cols-[11rem_1fr]">
+              <dt className="text-muted">{s.group}</dt>
+              <dd>{s.items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id="learning" title="Чему хочу научиться">
+        <dl className="grid gap-6 sm:grid-cols-3">
+          {profile.learning.map((l) => (
+            <div key={l.title}>
+              <dt className="font-mono font-semibold">{l.title}</dt>
+              <dd className="mt-1 text-fg/85">{l.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id="colophon" title="Как сделана эта страница">
+        <p className="max-w-[68ch]">
+          Next.js и Vercel, через Claude Code. Работа шла в отдельной ветке и попала в main через pull request. В
+          репозитории есть журнал решений и разбор: что я поручал агенту, что правил сам и где агент ошибался.
+        </p>
+        <ul className="mt-6 space-y-1">
+          {skillsUsed.map(([name, use]) => (
+            <li key={name}>
+              <code className="font-mono text-[15px] text-accent">{name}</code>
+              <span className="text-muted"> — {use}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6">
+          <a href={profile.repo} className="text-accent underline hover:no-underline">
+            Репозиторий и README
+          </a>
+        </p>
+      </Section>
+
+      <footer className="border-t border-line py-10 text-sm text-muted">
+        <p>
+          {profile.name}:{" "}
+          {profile.contacts.map((c, i) => (
+            <span key={c.label}>
+              {i > 0 && ", "}
+              <a href={c.href} className="underline hover:no-underline">
+                {c.label}
+              </a>
+            </span>
+          ))}
+        </p>
+      </footer>
+    </main>
   );
 }
