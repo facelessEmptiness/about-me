@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# about-me
 
-## Getting Started
+Страница о себе: мини-задание для отклика на стажировку «AI-разработчик (Claude Code)». Сделана с Claude Code на стеке команды — Next.js и Vercel.
 
-First, run the development server:
+**Страница:** _ссылка появится после деплоя_
+
+## Стек и запуск
+
+Next.js 16 (App Router, TypeScript), Tailwind CSS 4, `next/og` для превью ссылки. Страница статическая и собирается при билде.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Путь | Что там |
+|---|---|
+| `content/profile.ts` | весь текст страницы, у каждого факта есть источник |
+| `components/` | Hero (первый экран в виде HTTP-ответа), секция, запись о проекте |
+| `app/opengraph-image.tsx` | картинка для превью в Telegram |
+| `GLOSSARY.md`, `docs/adr/` | язык проекта и решения, которые не видны из кода |
+| `.claude/skills/` | скиллы Claude Code, которыми я пользовался |
+| `NOTES.md` | полный рабочий лог |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Как я работал с Claude Code
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Процесс
 
-## Learn More
+1. **Прожарка до кода.** Я дал Claude текст вакансии и дважды отклонил его первый план: нужен был Git-процесс как в вакансии и разбор работы с AI. Затем скилл `grilling` провёл со мной три раунда вопросов, на каждый — с рекомендацией. Факты Claude искал сам: прочитал CV, мой GitHub через `gh` и две прошлые сессии Claude Code. Меня спрашивал только о решениях.
+2. **Документы.** Скилл `domain-modeling` записал глоссарий (главное понятие — **факт**: утверждение на странице, у которого есть источник) и два ADR.
+3. **Код и дизайн.** `codebase-design` — модель контента отдельно от вёрстки. `frontend-design` — сначала план дизайна и сверка с типичными «AI-шаблонами», потом код.
+4. **Проверка.** Lint, сборка, проверка типов. Скриншоты в headless Chrome: десктоп и 390 px, светлая и тёмная тема. Отдельно — OG-картинка.
+5. **Ревью.** `improve-codebase-architecture` построил HTML-отчёт с тремя кандидатами. Я выбрал один, он исправлен отдельным коммитом.
+6. **Git.** `main` содержит только каркас, вся работа идёт в ветке `feature/about-page`, каждый шаг — отдельный коммит, в `main` попадает через pull request.
 
-To learn more about Next.js, take a look at the following resources:
+### Скиллы
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Скилл | Источник | Где применил |
+|---|---|---|
+| `grilling`, `grill-with-docs` | [mattpocock/skills](https://github.com/mattpocock/skills) | прожарка требований до кода |
+| `domain-modeling` | mattpocock/skills | `GLOSSARY.md`, `docs/adr/` |
+| `codebase-design` | mattpocock/skills | `content/profile.ts` отдельно от `components/` |
+| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) | дизайн-план, анти-шаблоны |
+| `improve-codebase-architecture` | mattpocock/skills | ревью перед PR |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Скиллы скопированы без изменений, версии и лицензии — в [`.claude/skills/SOURCES.md`](.claude/skills/SOURCES.md).
 
-## Deploy on Vercel
+### Где Claude ошибся и как это заметили
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Выдумал факты в тексте.** В первой версии были фразы «последние месяцы веду проекты через Claude Code», «эта страница — мой первый проект на Next.js», «с Firebase/Stripe ещё не работал». Ни одной из них нет в источниках. Ошибку поймала сверка каждой фразы с CV, GitHub и сессиями, все три фразы переписаны. Утверждение про `/reminder` в боте перед публикацией сверили с кодом (`bot.py`, коммит 47b4b39).
+- **Не те имена файлов.** В плане глоссарий назывался `CONTEXT.md`, а скилл требует `GLOSSARY.md`. Из четырёх запланированных ADR критериям скилла соответствуют только два. Оба расхождения нашлись, когда Claude прочитал скиллы.
+- **Ложная проверка тёмной темы.** Флаг `--force-prefers-color-scheme` не сработал: скриншоты «светлой» и «тёмной» темы совпали до байта. Если бы мы смотрели только на одну картинку, тёмную тему никто бы не проверил.
+- **Вёрстка на телефоне.** На ширине 390 px строка в HTTP-блоке выходила за край. Нашли по скриншоту.
+- **Один факт в трёх местах.** «remote, internship» был записан в Hero, в OG-картинке и русским дублем в контенте. Нашлось на ревью архитектуры, теперь источник один.
+- **Сам себе прервал команду.** `pkill -f "next start"` совпал с текстом собственной команды и убил её. Перешёл на `kill $(lsof -ti tcp:3123)`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Что я решал сам
+
+- Требования к процессу (ветка → коммиты → PR), набор скиллов и сама прожарка.
+- Что показывать: главный проект — диплом, отдельный блок про AI-разработку. Закрытые проекты Ассоциации — без ссылок, а телефон и CV не публикуются ([ADR-0002](docs/adr/0002-public-page-privacy.md)).
+- Какие находки ревью исправлять, а какие оставить.
+
+<!-- Надир: допиши своими словами 2–3 предложения — что было для тебя самым полезным или неожиданным. -->
+
+## Решения
+
+- [ADR-0001: Next.js и Vercel, хотя мой основной язык — Go](docs/adr/0001-nextjs-for-a-go-developer.md)
+- [ADR-0002: что не попадает на публичную страницу](docs/adr/0002-public-page-privacy.md)
