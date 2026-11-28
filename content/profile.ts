@@ -27,7 +27,12 @@ export type Experience = {
 export const profile = {
   name: "Надир Шугай",
   headline: "Backend-разработчик на Go. Осваиваю Next.js и продуктовую разработку с AI.",
-  openTo: "удалённая работа, стажировка",
+  /** Заголовки «HTTP-ответа» на первом экране и в OG-картинке. */
+  httpHeaders: [
+    ["X-Role", "backend; lang=go"],
+    ["X-Open-To", "remote, internship"],
+    ["X-Learning", "next.js, ai-products"],
+  ] as [string, string][],
 
   contacts: [
     { label: "Telegram", href: "https://t.me/nadirrrSh" },

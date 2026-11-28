@@ -1,22 +1,15 @@
 import { profile } from "@/content/profile";
 
 /** Первый экран оформлен как HTTP-ответ: так бэкендер говорит «я на связи». */
-const headers: [string, string][] = [
-  ["X-Role", "backend; lang=go"],
-  ["X-Open-To", "remote, internship"],
-  ["X-Learning", "next.js, ai-products"],
-];
-
 export function Hero() {
   return (
     <header className="pt-16 pb-14 sm:pt-24">
       <pre
-        aria-label={`Открыт к: ${profile.openTo}`}
         className="mb-10 overflow-x-auto rounded-md bg-code px-4 py-3 font-mono text-[13px] leading-6 sm:text-sm"
       >
         <span className="text-muted">HTTP/1.1 </span>
         <span className="font-semibold text-ok">200 OK</span>
-        {headers.map(([key, value]) => (
+        {profile.httpHeaders.map(([key, value]) => (
           <span key={key}>
             {"\n"}
             <span className="text-accent">{key}</span>

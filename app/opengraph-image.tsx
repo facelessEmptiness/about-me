@@ -34,9 +34,13 @@ export default async function Image() {
         <div style={{ display: "flex", fontSize: 30, color: "#9a94ac" }}>
           HTTP/1.1&nbsp;<span style={{ color: "#86d69c", fontWeight: 700 }}>200 OK</span>
         </div>
-        <div style={{ display: "flex", fontSize: 30, marginTop: 8 }}>
-          <span style={{ color: "#b49cff" }}>X-Open-To:</span>&nbsp;remote, internship
-        </div>
+        {profile.httpHeaders
+          .filter(([key]) => key === "X-Open-To")
+          .map(([key, value]) => (
+            <div key={key} style={{ display: "flex", fontSize: 30, marginTop: 8 }}>
+              <span style={{ color: "#b49cff" }}>{key}:</span>&nbsp;{value}
+            </div>
+          ))}
         <div style={{ fontSize: 84, fontWeight: 700, marginTop: 56 }}>{profile.name}</div>
         <div style={{ fontSize: 36, marginTop: 20, color: "#e7e4ef", maxWidth: 980, lineHeight: 1.35 }}>
           {profile.headline}
