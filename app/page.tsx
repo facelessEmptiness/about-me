@@ -1,69 +1,176 @@
-import Image from "next/image";
+import { Fastfetch } from "@/components/Fastfetch";
+import { GhosttyWindow } from "@/components/GhosttyWindow";
+import { ProjectEntry } from "@/components/ProjectEntry";
+import { Chevron, StarshipPrompt } from "@/components/StarshipPrompt";
+import { Terminal } from "@/components/Terminal";
+import { Bullets, CommandBlock, Ext, MdHeading } from "@/components/term";
+import { profile } from "@/content/profile";
+
+const projectDirs = [
+  { dir: "careerbond/", project: profile.mainProject, note: "главный проект" },
+  ...profile.aiProjects.items.map((p) => ({ dir: `${slug(p.name)}/`, project: p, note: "закрытый, AI-разработка" })),
+  { dir: "url-shortener/", project: profile.petProject, note: "пет-проект" },
+];
+
+function slug(name: string) {
+  return name.toLowerCase().includes("бот") ? "mentor-bots" : "association-platform";
+}
+
+const skillsUsed = [
+  ["grilling", "прожарка требований до кода"],
+  ["domain-modeling", "глоссарий и ADR"],
+  ["codebase-design", "структура модулей"],
+  ["frontend-design", "дизайн"],
+  ["improve-codebase-architecture", "ревью перед PR"],
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <GhosttyWindow title="nadir@about-me: ~">
+      <main className="text-[13px] leading-[1.65] sm:text-[14.5px]">
+        <div id="fetch" className="scroll-mt-4">
+          <Fastfetch />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <Terminal />
+
+        <div className="mt-6 border-t border-surface0/70">
+          <CommandBlock id="about" command="cat about.md">
+            <div className="max-w-[90ch] space-y-2">
+              <MdHeading>О себе</MdHeading>
+              {profile.about.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              <MdHeading level={2}>Интересы</MdHeading>
+              {profile.interests.map((i) => (
+                <p key={i.title}>
+                  <span className="font-bold text-yellow">**{i.title}**</span> — {i.text}
+                </p>
+              ))}
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="projects" command="ls -l ~/projects">
+            <p className="text-subtext">total {projectDirs.length}</p>
+            <ul className="overflow-x-auto">
+              {projectDirs.map(({ dir, project, note }) => (
+                <li key={dir} className="whitespace-pre">
+                  <span className="text-subtext">drwxr-xr-x </span>
+                  <span className="font-bold text-blue">{dir.padEnd(23)}</span>
+                  <span className="text-overlay"> {note}: </span>
+                  {project.stack.slice(0, 4).join(", ")}
+                </li>
+              ))}
+            </ul>
+          </CommandBlock>
+
+          <CommandBlock id="careerbond" command="cat projects/careerbond/README.md">
+            <div className="max-w-[90ch]">
+              <ProjectEntry project={profile.mainProject} />
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="ai-work" command="cat ai-work.md">
+            <MdHeading>AI-разработка: {profile.aiProjects.client}</MdHeading>
+            <p className="mt-2 max-w-[90ch]">{profile.aiProjects.intro}</p>
+            <p className="text-subtext">&gt; Код закрыт, поэтому без ссылок.</p>
+            <div className="mt-4 grid gap-6 lg:grid-cols-2">
+              {profile.aiProjects.items.map((p) => (
+                <ProjectEntry key={p.name} project={p} />
+              ))}
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="url-shortener" command="cat projects/url-shortener/README.md">
+            <div className="max-w-[90ch]">
+              <ProjectEntry project={profile.petProject} />
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="experience" command="cat experience.log">
+            <ol className="max-w-[100ch] space-y-3">
+              {profile.experience.map((e) => (
+                <li key={e.company}>
+                  <p>
+                    <span className="text-peach">[{e.period}]</span>{" "}
+                    <span className="font-bold text-green">{e.company}</span>{" "}
+                    <span className="text-subtext">{e.role}</span>
+                  </p>
+                  <div className="pl-4">
+                    <Bullets items={e.points} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </CommandBlock>
+
+          <CommandBlock id="skills" command="cat skills.toml">
+            <div className="space-y-1.5">
+              {profile.skills.map((s) => (
+                <p key={s.group}>
+                  <span className="text-mauve">[{s.group}]</span>
+                  <br />
+                  <span className="text-blue">items</span> <span className="text-overlay">=</span>{" "}
+                  <span className="text-overlay">[</span>
+                  {s.items.map((item, i) => (
+                    <span key={item}>
+                      <span className="text-green">&quot;{item}&quot;</span>
+                      {i < s.items.length - 1 && <span className="text-overlay">, </span>}
+                    </span>
+                  ))}
+                  <span className="text-overlay">]</span>
+                </p>
+              ))}
+              <p className="pt-2">
+                <span className="text-mauve">[languages]</span>
+                <br />
+                {profile.languages.join(", ")}
+              </p>
+            </div>
+          </CommandBlock>
+
+          <CommandBlock id="todo" command="cat todo.md">
+            <MdHeading>Чему хочу научиться</MdHeading>
+            <ul className="mt-2 max-w-[90ch] space-y-2">
+              {profile.learning.map((l) => (
+                <li key={l.title} className="grid grid-cols-[3.2rem_1fr]">
+                  <span aria-hidden className="text-peach">
+                    - [ ]
+                  </span>
+                  <span>
+                    <span className="font-bold text-yellow">{l.title}.</span> {l.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CommandBlock>
+
+          <CommandBlock id="colophon" command="cat .claude/skills/SOURCES.md">
+            <p className="max-w-[90ch]">
+              Эта страница сделана через Claude Code в ветке <span className="text-yellow">feature/about-page</span> и
+              попала в main через pull request. Скиллы:
+            </p>
+            <ul className="mt-2">
+              {skillsUsed.map(([name, use]) => (
+                <li key={name} className="sm:whitespace-pre">
+                  <span className="text-green">{name.padEnd(31)}</span>
+                  <span className="text-subtext">{use}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3">
+              <Ext href={profile.repo}>README: как я работал с Claude Code, где агент ошибался</Ext>
+            </p>
+          </CommandBlock>
+
+          <div aria-hidden className="pt-5 pb-2">
+            <StarshipPrompt />
+            <p className="mt-0.5">
+              <Chevron /> <span className="cursor" />
+            </p>
+          </div>
         </div>
       </main>
-    </div>
+    </GhosttyWindow>
   );
 }

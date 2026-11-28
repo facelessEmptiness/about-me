@@ -42,3 +42,6 @@ next-env.d.ts
 
 # personal CV (contains phone number) — not published
 *.pdf
+
+# design references (stock image with watermark, third-party screenshots) — local only
+Design_examples/
