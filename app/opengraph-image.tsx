@@ -10,6 +10,15 @@ export const contentType = "image/png";
 // Встроенный шрифт ImageResponse может не содержать кириллицу, поэтому подключаем TTF явно.
 const fontDir = join(process.cwd(), "assets/fonts");
 
+// Catppuccin Mocha, как на странице
+const c = { base: "#1e1e2e", mantle: "#181825", text: "#cdd6f4", subtext: "#a6adc8", crust: "#11111b" };
+const segments: [string, string][] = [
+  ["nadir", "#f38ba8"],
+  ["~/about-me", "#fab387"],
+  ["go", "#a6e3a1"],
+  ["open to: remote, internship", "#b4befe"],
+];
+
 export default async function Image() {
   const [regular, bold] = await Promise.all([
     readFile(join(fontDir, "JetBrainsMono-Regular.ttf")),
@@ -24,27 +33,52 @@ export default async function Image() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          padding: "80px",
-          background: "#0c0f0c",
-          border: "2px solid #2ea043",
-          color: "#d6dccf",
+          background: c.base,
+          color: c.text,
           fontFamily: "JetBrains Mono",
         }}
       >
-        <div style={{ display: "flex", fontSize: 30, color: "#7d8590" }}>
-          HTTP/1.1&nbsp;<span style={{ color: "#4ade80", fontWeight: 700 }}>200 OK</span>
+        <div
+          style={{
+            height: 56,
+            background: c.mantle,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: c.subtext,
+            fontSize: 24,
+            fontWeight: 700,
+          }}
+        >
+          nadir@about-me: ~
         </div>
-        {profile.httpHeaders
-          .filter(([key]) => key === "X-Open-To")
-          .map(([key, value]) => (
-            <div key={key} style={{ display: "flex", fontSize: 30, marginTop: 8 }}>
-              <span style={{ color: "#56b6c2" }}>{key}:</span>&nbsp;{value}
-            </div>
-          ))}
-        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 56, color: "#4ade80" }}>{profile.name}</div>
-        <div style={{ fontSize: 36, marginTop: 20, color: "#d6dccf", maxWidth: 980, lineHeight: 1.35 }}>
-          {profile.headline}
+        <div style={{ display: "flex", flexDirection: "column", padding: "64px 72px" }}>
+          <div style={{ display: "flex" }}>
+            {segments.map(([label, color], i) => (
+              <div
+                key={label}
+                style={{
+                  display: "flex",
+                  background: color,
+                  color: c.crust,
+                  fontSize: 28,
+                  fontWeight: 700,
+                  padding: "6px 22px",
+                  borderTopLeftRadius: i === 0 ? 999 : 0,
+                  borderBottomLeftRadius: i === 0 ? 999 : 0,
+                  borderTopRightRadius: i === segments.length - 1 ? 999 : 0,
+                  borderBottomRightRadius: i === segments.length - 1 ? 999 : 0,
+                }}
+              >
+                {label}
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", fontSize: 34, marginTop: 18 }}>
+            <span style={{ color: "#cba6f7", fontWeight: 700 }}>❯</span>&nbsp;whoami
+          </div>
+          <div style={{ fontSize: 80, fontWeight: 700, marginTop: 40, color: "#b4befe" }}>{profile.name}</div>
+          <div style={{ fontSize: 34, marginTop: 16, maxWidth: 1000, lineHeight: 1.4 }}>{profile.headline}</div>
         </div>
       </div>
     ),
